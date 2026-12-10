@@ -1,5 +1,38 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Caveat";
+  src: url("/projects/redtest/assets/fonts/Caveat-700.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Long Cang";
+  src: url("/fonts/signature-long-cang.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+65E7, U+68A6, U+7F16, U+8F91, U+90E8;
+}
+
+.site-signature {
+  font-family: "Caveat", cursive;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+}
+
+.site-signature-slash {
+  margin-inline-end: .25em;
+}
+
+.site-signature-zh {
+  margin-inline-start: .15em;
+  font-family: "Long Cang", "Kaiti SC", KaiTi, cursive;
+  font-size: .84em;
+  font-weight: 400;
+}
+
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Playfair Display", "Instrument Serif", Georgia, serif;

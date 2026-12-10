@@ -127,6 +127,8 @@ type PortfolioHistoryState = {
   portfolioLightbox?: LightboxState;
 };
 
+const readTikTokLink = () => new URLSearchParams(window.location.search).get('experience') === 'tiktok';
+
 const currentPortfolioHistory = (): PortfolioHistoryState =>
   (window.history.state ?? {}) as PortfolioHistoryState;
 
@@ -150,7 +152,7 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   
   // Experience Details Modal State
-  const [selectedExperienceIndex, setSelectedExperienceIndex] = useState<number | null>(null);
+  const [selectedExperienceIndex, setSelectedExperienceIndex] = useState<number | null>(() => readTikTokLink() ? 1 : null);
   
   // Lightbox State
   const [lightboxState, setLightboxState] = useState<LightboxState | null>(null);
@@ -213,6 +215,11 @@ export default function App() {
     if (state.portfolioExperienceIndex === selectedExperienceIndex) {
       window.history.go(-((state.portfolioExperienceDepth ?? 0) + 1));
     } else {
+      if (readTikTokLink()) {
+        const url = new URL(window.location.href);
+        for (const name of ['experience', 'view', 'case']) url.searchParams.delete(name);
+        window.history.replaceState(state, '', url);
+      }
       setSelectedExperienceIndex(null);
     }
   };
@@ -258,7 +265,7 @@ export default function App() {
       setSelectedExperienceIndex(
         typeof experienceIndex === 'number' && Number.isInteger(experienceIndex) && experienceIndex >= 0 && experienceIndex < PORTFOLIO_DETAILS.length
           ? experienceIndex
-          : null,
+          : readTikTokLink() ? 1 : null,
       );
       const lightbox = state.portfolioLightbox;
       setLightboxState(lightbox && Array.isArray(lightbox.images) && lightbox.images.length > 0 && lightbox.index >= 0 && lightbox.index < lightbox.images.length
@@ -316,27 +323,39 @@ export default function App() {
     <div className="min-h-screen bg-[#0A0A0A] text-zinc-300 font-sans selection:bg-zinc-800 selection:text-white">
 
         {/* Sticky Navigation */}
-        <nav className="fixed top-0 left-0 right-0 w-full z-[200] bg-[#0A0A0A]/90 backdrop-blur-md border-b border-white/5 flex justify-between items-center px-6 md:px-12 py-2.5 md:py-3.5 shrink-0 transition-all">
+        <nav className="fixed top-0 left-0 right-0 z-[200] grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 bg-[#0A0A0A]/90 px-3 py-2 backdrop-blur-md border-b border-white/5 sm:flex sm:gap-5 sm:px-6 sm:py-2.5 md:px-12 md:py-3.5 lg:gap-8">
           {/* Left: Avatar & Name */}
-          <button type="button" className="flex items-center gap-3 cursor-pointer" onClick={() => scrollToSection('home')} aria-label="返回首页">
-            <img loading="lazy" decoding="async" src="/images/20260917004311360.webp" alt="BarryC" className="w-8 h-8 md:w-9 md:h-9 rounded-full object-cover border border-white/20" />
-            <span className="text-white font-bold text-xl md:text-2xl tracking-wider" style={{ fontFamily: "'Caveat', cursive" }}>BarryC.</span>
+          <button type="button" className="flex min-w-0 items-center gap-[3px] justify-self-start whitespace-nowrap text-left max-sm:overflow-hidden min-[360px]:gap-2 sm:mr-auto sm:shrink-0 sm:gap-2.5 cursor-pointer" onClick={() => scrollToSection('home')}>
+            <img decoding="async" src="/media/hero/avatar.webp" alt="" className="size-6 shrink-0 rounded-full object-cover border border-white/20 min-[360px]:size-8 md:size-9" />
+            <span className="site-signature inline-flex items-baseline gap-1 min-[360px]:gap-1.5 text-[17px] min-[360px]:text-xl md:text-2xl">
+              <span>BarryC.</span>
+              <span className="inline-flex items-baseline">
+                <span className="site-signature-slash">/</span>
+                <span>Doc</span>
+                <span className="site-signature-zh">旧梦编辑部</span>
+              </span>
+            </span>
           </button>
 
-          {/* Right: Links & Xiaohongshu */}
-          <div className="flex items-center gap-4 md:gap-8 text-[10px] md:text-sm font-medium tracking-widest text-zinc-400">
-            <div className="flex items-center gap-3 md:gap-8">
-              <button onClick={() => scrollToSection('home')} className="hover:text-white transition-colors">首页</button>
-              <button onClick={() => scrollToSection('about')} className="hover:text-white transition-colors">关于我</button>
-              <button onClick={() => scrollToSection('works')} className="hover:text-white transition-colors whitespace-nowrap">作品展示集</button>
-            </div>
-            
-            <div className="w-px h-3 md:h-4 bg-white/20"></div>
-            
-            <a href="https://xhslink.cn/o/6MSzBnU332q" target="_blank" rel="noopener noreferrer" className="group flex items-center gap-1.5 md:gap-2 hover:text-white transition-colors" title="前往小红书查看更多">
-              <span className="hidden lg:inline-block text-xs font-medium mr-1 opacity-60 group-hover:opacity-100 transition-opacity">Follow</span>
-              <img loading="lazy" decoding="async" src="/images/20260912213639645.webp" alt="小红书" className="w-5 h-5 md:w-6 md:h-6 object-contain group-hover:scale-110 transition-transform shrink-0 drop-shadow-[0_0_6px_rgba(255,255,255,0.2)]" />
-              <ArrowUpRight className="w-3 h-3 md:w-3.5 md:h-3.5 opacity-50 group-hover:opacity-100 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 shrink-0" />
+          {/* Right: navigation and social profiles */}
+          <div className="col-span-2 col-start-1 row-start-2 flex min-h-7 items-center gap-5 whitespace-nowrap text-[11px] font-medium text-zinc-400 sm:text-xs sm:tracking-wider md:text-sm lg:gap-8">
+            <button type="button" onClick={() => scrollToSection('home')} className="hover:text-white transition-colors">首页</button>
+            <button type="button" onClick={() => scrollToSection('about')} className="hover:text-white transition-colors">关于我</button>
+            <button type="button" onClick={() => scrollToSection('works')} className="hover:text-white transition-colors">作品展示集</button>
+          </div>
+          <span aria-hidden="true" className="hidden h-4 w-px shrink-0 bg-white/20 sm:block" />
+          <div className="col-start-2 row-start-1 flex items-center gap-2 whitespace-nowrap text-[10px] font-medium text-zinc-400 sm:gap-4 sm:text-xs md:text-sm" aria-label="个人社交主页" role="group">
+            <a href="https://v.douyin.com/ore3yrIh_RQ/" target="_blank" rel="noopener noreferrer"
+              className="group inline-flex min-h-8 items-center gap-1 hover:text-white transition-colors sm:min-h-9 sm:gap-1.5" title="前往抖音个人主页">
+              <img src="/media/hero/douyin.png" alt="" decoding="async" className="size-4 shrink-0 rounded-sm object-contain sm:size-5" />
+              抖音
+              <ArrowUpRight aria-hidden="true" className="hidden size-3 opacity-55 group-hover:opacity-100 transition-opacity md:block" />
+            </a>
+            <a href="https://xhslink.cn/o/6MSzBnU332q" target="_blank" rel="noopener noreferrer"
+              className="group inline-flex min-h-8 items-center gap-1 hover:text-white transition-colors sm:min-h-9 sm:gap-1.5" title="前往小红书个人主页">
+              <img src="/images/20260912213639645.webp" alt="" decoding="async" className="size-4 shrink-0 rounded-sm object-contain sm:size-5" />
+              小红书
+              <ArrowUpRight aria-hidden="true" className="hidden size-3 opacity-55 group-hover:opacity-100 transition-opacity md:block" />
             </a>
           </div>
         </nav>
@@ -364,7 +383,7 @@ export default function App() {
             <div className="w-[200vw] lg:w-full h-full grid grid-cols-4 grid-rows-2 gap-0.5 shrink-0 bg-[#0A0A0A] snap-start">
               {/* Row 1 / Block 1-4 */}
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('brand-xuanye'), '查看作品：玄夜·引渡')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/6.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/xuanye.mp4" poster="/media/hero/xuanye.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">《玄夜·引渡》</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -376,7 +395,7 @@ export default function App() {
           <CyberText lines={["FRAME", "BY", "FRAME."]} />
 
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('vid-14'), '查看作品：墨染·天下')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/1.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/ink.mp4" poster="/media/hero/ink.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">《墨染·天下》</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -386,7 +405,7 @@ export default function App() {
           </div>
 
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('vid-1'), '查看作品：The Last')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/3.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/the-last.mp4" poster="/media/hero/the-last.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">《The Last》</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -397,7 +416,7 @@ export default function App() {
 
           {/* Row 2 / Block 5-8 */}
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('brand-rednote-city-party'), '查看作品：小红书城市生活有意思：粘土派对')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/8.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/rednote.mp4" poster="/media/hero/rednote.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">小红书“城市生活有意思：粘土派对”创意设计</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -407,7 +426,7 @@ export default function App() {
           </div>
 
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('oth-2'), '查看作品：怪奇研究所')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/4.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/oddity.mp4" poster="/media/hero/oddity.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">怪奇研究所</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -417,7 +436,7 @@ export default function App() {
           </div>
 
           <div className="w-full h-full relative overflow-hidden group/vid bg-[#0A0A0A] cursor-pointer focus-visible:outline-2 focus-visible:outline-sky-400 focus-visible:-outline-offset-2" {...cardAction(() => openProjectById('vid-13'), '查看作品：超时空决战！英灵殿')}>
-            <VisibleLoopVideo src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/new%20shoye/2.mp4" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
+            <VisibleLoopVideo src="/media/hero/valhalla.mp4" poster="/media/hero/valhalla.webp" className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover/vid:scale-105" paused={isOverlayOpen} />
             <div className="absolute inset-0 bg-black/70 opacity-0 group-hover/vid:opacity-100 transition-all duration-500 flex flex-col items-center justify-center pointer-events-none p-4 text-center">
               <h3 className="text-white font-bold text-[10px] md:text-sm lg:text-base tracking-wider mb-2 transform translate-y-4 group-hover/vid:translate-y-0 transition-transform duration-500">《超时空决战！英灵殿》</h3>
               <div className="w-8 h-8 md:w-10 md:h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center transform scale-90 group-hover/vid:scale-100 transition-all duration-500 delay-75">
@@ -574,7 +593,7 @@ export default function App() {
                 <div className="relative w-full aspect-video bg-[#111] overflow-hidden mb-4 md:mb-5">
                   {proj.coverImage ? (
                     <img loading="lazy" decoding="async" 
-                      src={proj.coverImage} 
+                      src={proj.coverThumbnail ?? proj.coverImage}
                       alt={proj.title}
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 opacity-80 group-hover:opacity-100"
                       
@@ -797,7 +816,7 @@ export default function App() {
             className="fixed inset-0 z-[300] bg-[#0A0A0A] overflow-y-auto"
           >
             {/* Header / Close button */}
-            <div className="fixed top-0 left-0 right-0 h-24 bg-gradient-to-b from-[#0A0A0A] to-transparent z-[310] pointer-events-none flex justify-end items-start pt-6 pr-8 md:pr-16">
+            <div className={`fixed top-0 left-0 right-0 h-24 z-[310] pointer-events-none flex justify-end items-start pt-6 pr-8 md:pr-16 ${selectedExperienceIndex === 1 ? "" : "bg-gradient-to-b from-[#0A0A0A] to-transparent"}`}>
               <button 
                 onClick={closeExperience}
                 data-modal-close
@@ -808,14 +827,14 @@ export default function App() {
               </button>
             </div>
 
-            <div className="w-full max-w-screen-2xl mx-auto px-6 md:px-12 lg:px-24 py-24">
+            <div className={selectedExperienceIndex === 1 ? "w-full" : "w-full max-w-screen-2xl mx-auto px-6 md:px-12 lg:px-24 py-24"}>
               <motion.div 
-                initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}
+                initial={selectedExperienceIndex === 1 ? false : { y: 30, opacity: 0 }} animate={selectedExperienceIndex === 1 ? undefined : { y: 0, opacity: 1 }} transition={{ delay: 0.2 }}
               >
-                <div className="mb-16">
+                {selectedExperienceIndex !== 1 && <div className="mb-16">
                   <h2 className="text-3xl md:text-5xl font-bold text-white mb-4">{PORTFOLIO_DETAILS[selectedExperienceIndex].title}</h2>
                   <p className="text-zinc-400 text-lg md:text-xl font-light">{PORTFOLIO_DETAILS[selectedExperienceIndex].subtitle}</p>
-                </div>
+                </div>}
 
                 {/* Render Personal Intro Details (Index 0) */}
                 {selectedExperienceIndex === 0 && (
@@ -912,7 +931,7 @@ export default function App() {
                 {/* Render the legacy detailed components */}
                 <Suspense fallback={<div className="flex items-center justify-center p-12 text-zinc-500">Loading...</div>}>
 {selectedExperienceIndex === 1 && (
-                  <TikTokDetail language={language} t={t} setLightboxUrl={(url) => url ? openLightbox({images: [url], index: 0}) : closeLightbox()} />
+                  <TikTokDetail language={language} setLightboxUrl={(url) => url ? openLightbox({images: [url], index: 0}) : closeLightbox()} />
                 )}
                 {selectedExperienceIndex === 2 && (
                   <TikTokShopDetail language={language} t={t} setLightboxUrl={(url) => url ? openLightbox({images: [url], index: 0}) : closeLightbox()} />
