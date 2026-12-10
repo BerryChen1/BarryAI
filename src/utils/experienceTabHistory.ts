@@ -6,26 +6,26 @@ type ExperienceHistoryState = {
   portfolioExperienceDepth?: number;
 };
 
-function tabFromHistory(state: unknown, experienceIndex: number, tabs: readonly string[]): string {
+function tabFromHistory(state: unknown, experienceIndex: number, tabs: readonly string[], fallback: string): string {
   const entry = (state ?? {}) as ExperienceHistoryState;
   return entry.portfolioExperienceIndex === experienceIndex &&
     entry.portfolioExperienceTab && tabs.includes(entry.portfolioExperienceTab)
     ? entry.portfolioExperienceTab
-    : 'overview';
+    : fallback;
 }
 
-export function useExperienceTabHistory(experienceIndex: number, tabs: readonly string[]) {
+export function useExperienceTabHistory(experienceIndex: number, tabs: readonly string[], fallback = 'overview') {
   const [activeTab, setActiveTab] = useState(() =>
-    tabFromHistory(window.history.state, experienceIndex, tabs),
+    tabFromHistory(window.history.state, experienceIndex, tabs, fallback),
   );
 
   useEffect(() => {
     const handlePopState = (event: PopStateEvent) => {
-      setActiveTab(tabFromHistory(event.state, experienceIndex, tabs));
+      setActiveTab(tabFromHistory(event.state, experienceIndex, tabs, fallback));
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
-  }, [experienceIndex, tabs]);
+  }, [experienceIndex, tabs, fallback]);
 
   const changeTab = (tab: string) => {
     if (tab === activeTab || !tabs.includes(tab)) return;

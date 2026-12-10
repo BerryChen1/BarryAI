@@ -2,12 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 
 interface VisibleLoopVideoProps {
   src: string;
+  poster?: string;
   className?: string;
   paused?: boolean;
 }
 
 // Keep the existing loop in view, but do not load or play hidden homepage tiles.
-export function VisibleLoopVideo({ src, className, paused = false }: VisibleLoopVideoProps) {
+export function VisibleLoopVideo({ src, poster, className, paused = false }: VisibleLoopVideoProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [pageVisible, setPageVisible] = useState(() => document.visibilityState !== 'hidden');
@@ -70,6 +71,7 @@ export function VisibleLoopVideo({ src, className, paused = false }: VisibleLoop
     <video
       ref={videoRef}
       src={hasLoaded ? activeSrc : undefined}
+      poster={poster}
       className={className}
       loop
       muted

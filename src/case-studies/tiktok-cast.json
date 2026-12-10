@@ -1,0 +1,711 @@
+[
+  {
+    "title": "《I Closed the Portal After the Knight Betrayed Me》",
+    "genre": "奇幻与现代",
+    "description": "同一故事往返骑士王国与现代。用铠甲、宫装、工作服和现代日装区分世界，同时让面部和身体比例保持可辨。",
+    "cast": [
+      {
+        "id": "chloe",
+        "name": "Chloe Miller",
+        "role": "穿越者 · 在现代重新生活",
+        "description": "用旧亚麻裙、小镇商店裤装和后来更从容的半裙表现她回到现代后的变化，保持脸部和沉静的神态。",
+        "outfits": [
+          {
+            "file": "chloe-1",
+            "label": "小镇商店日常"
+          },
+          {
+            "file": "chloe-2",
+            "label": "前世亚麻长裙"
+          },
+          {
+            "file": "chloe-3",
+            "label": "火场救援后"
+          },
+          {
+            "file": "chloe-4",
+            "label": "别墅精致居家"
+          },
+          {
+            "file": "chloe-5",
+            "label": "结尾新生活"
+          }
+        ]
+      },
+      {
+        "id": "tristan",
+        "name": "Tristan Vance",
+        "role": "皇家骑士",
+        "description": "皇家铠甲说明他原本的身份，府邸便装保留阶层感。失势旧装、现代工装与前线轻甲依次拆掉原有的华丽感。",
+        "outfits": [
+          {
+            "file": "tristan-1",
+            "label": "皇家骑士铠甲"
+          },
+          {
+            "file": "tristan-2",
+            "label": "骑士府邸便装"
+          },
+          {
+            "file": "tristan-3",
+            "label": "王国失势旧装"
+          },
+          {
+            "file": "tristan-4",
+            "label": "现代搬砖工装"
+          },
+          {
+            "file": "tristan-5",
+            "label": "绝望前线轻甲"
+          }
+        ]
+      },
+      {
+        "id": "morgan",
+        "name": "Morgan Thorne",
+        "role": "黑魔法公主",
+        "description": "公主宫装以高对比和锐利轮廓建立气场。掌权与败落时分别通过硬挺肩线和旧化面料表达处境。",
+        "outfits": [
+          {
+            "file": "morgan-1",
+            "label": "黑魔法公主宫装"
+          },
+          {
+            "file": "morgan-2",
+            "label": "公主丝质睡袍"
+          },
+          {
+            "file": "morgan-3",
+            "label": "宫廷失序装"
+          },
+          {
+            "file": "morgan-4",
+            "label": "篡位暴君长裙"
+          },
+          {
+            "file": "morgan-5",
+            "label": "废土败落旧装"
+          }
+        ]
+      },
+      {
+        "id": "liam",
+        "name": "Liam Sterling",
+        "role": "现代故事线的守护者",
+        "description": "用针织、衬衫和大衣区分会面、陪伴和家庭场次。比起王国男性的甲胄，轮廓更柔和。",
+        "outfits": [
+          {
+            "file": "liam-1",
+            "label": "财阀少爷西装"
+          },
+          {
+            "file": "liam-2",
+            "label": "别墅居家暖男"
+          },
+          {
+            "file": "liam-3",
+            "label": "外出陪伴"
+          },
+          {
+            "file": "liam-4",
+            "label": "冬日护花大衣"
+          },
+          {
+            "file": "liam-5",
+            "label": "结尾新家庭"
+          }
+        ]
+      },
+      {
+        "id": "sarah",
+        "name": "Sarah Sterling",
+        "role": "现代家族千金",
+        "description": "皮质外套和层次化日装体现生活环境，换成救援造型后让衣着随剧情进入行动状态。",
+        "outfits": [
+          {
+            "file": "sarah-1",
+            "label": "财阀千金日装"
+          },
+          {
+            "file": "sarah-2",
+            "label": "别墅居家便装"
+          },
+          {
+            "file": "sarah-3",
+            "label": "出门保护朋友"
+          },
+          {
+            "file": "sarah-4",
+            "label": "空间救援行动"
+          },
+          {
+            "file": "sarah-5",
+            "label": "返回现代日装"
+          }
+        ]
+      },
+      {
+        "id": "caleb",
+        "name": "Caleb",
+        "role": "骑士副将",
+        "description": "用轻甲到华丽铠甲交代身份升迁，再用前线旧甲回收同一套设计语言。",
+        "outfits": [
+          {
+            "file": "caleb-1",
+            "label": "骑士副将轻甲"
+          },
+          {
+            "file": "caleb-2",
+            "label": "府邸传令便装"
+          },
+          {
+            "file": "caleb-3",
+            "label": "得势华丽铠甲"
+          },
+          {
+            "file": "caleb-4",
+            "label": "前线旧甲状态"
+          }
+        ]
+      },
+      {
+        "id": "elara",
+        "name": "Elara Vance",
+        "role": "骑士家族长辈",
+        "description": "家族日装、府邸正式长裙和休养装沿用长辈角色的色调与轮廓，通过材质区分场合。",
+        "outfits": [
+          {
+            "file": "elara-1",
+            "label": "家族长辈日装"
+          },
+          {
+            "file": "elara-2",
+            "label": "府邸正式长裙"
+          },
+          {
+            "file": "elara-3",
+            "label": "火灾后休养"
+          },
+          {
+            "file": "elara-4",
+            "label": "劝别家族长裙"
+          }
+        ]
+      },
+      {
+        "id": "leo",
+        "name": "Leo Vance",
+        "role": "骑士家的养子",
+        "description": "童装保持儿童的比例，宫廷礼装和落魄旧衣用披风、刺绣与粗布做反差。",
+        "outfits": [
+          {
+            "file": "leo-1",
+            "label": "华丽魔法童装"
+          },
+          {
+            "file": "leo-2",
+            "label": "宫廷礼装"
+          },
+          {
+            "file": "leo-3",
+            "label": "王国落魄旧装"
+          },
+          {
+            "file": "leo-4",
+            "label": "现代求助便装"
+          }
+        ]
+      },
+      {
+        "id": "toby",
+        "name": "Toby Sterling",
+        "role": "现代家庭里的孩子",
+        "description": "生日、冬日和家居服保持儿童的体态与舒适度，面料比宫廷童装更柔软、生活化。",
+        "outfits": [
+          {
+            "file": "toby-1",
+            "label": "现代儿童日装"
+          },
+          {
+            "file": "toby-2",
+            "label": "生日派对装"
+          },
+          {
+            "file": "toby-3",
+            "label": "别墅居家童装"
+          },
+          {
+            "file": "toby-4",
+            "label": "崭新冬季外套"
+          },
+          {
+            "file": "toby-5",
+            "label": "结尾家庭便装"
+          }
+        ]
+      },
+      {
+        "id": "fiona",
+        "name": "Fiona",
+        "role": "宫廷侍女",
+        "description": "在侍女服、随侍装和旧装中延续低调的色调与身份差距，让角色和公主同框时分工明确。",
+        "outfits": [
+          {
+            "file": "fiona-1",
+            "label": "黑魔法侍女服"
+          },
+          {
+            "file": "fiona-2",
+            "label": "宫廷随侍"
+          },
+          {
+            "file": "fiona-3",
+            "label": "篡位后随从装"
+          },
+          {
+            "file": "fiona-4",
+            "label": "前线劝阻旧装"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "《Girl Group》",
+    "genre": "音乐竞演",
+    "description": "同一支女团里，主唱、说唱、舞蹈和乡村音乐担当各有一套视觉语言。台后的制作人和经营者用材质与剪裁体现地位，让台前台后的人物放在同一个镜头里也能辨认。",
+    "cast": [
+      {
+        "id": "claire",
+        "name": "Claire Bellamy",
+        "role": "FourOne 队长 · 主唱",
+        "description": "用红色西装建立舞台上的主导感。转入海选、外景和片场后，调整面料与版型，保留利落的轮廓。",
+        "outfits": [
+          {
+            "file": "claire-1",
+            "label": "红色西装舞台装"
+          },
+          {
+            "file": "claire-2",
+            "label": "洛杉矶海选便装"
+          },
+          {
+            "file": "claire-3",
+            "label": "白色美式舞台分体套装"
+          },
+          {
+            "file": "claire-4",
+            "label": "阴雨街头便装"
+          },
+          {
+            "file": "claire-5",
+            "label": "代班导演状态"
+          },
+          {
+            "file": "claire-6",
+            "label": "华丽晚宴礼服"
+          }
+        ]
+      },
+      {
+        "id": "derek",
+        "name": "Derek Ellison",
+        "role": "集团北美业务总裁",
+        "description": "办公室、探班、庆功宴都是西装场景，用领型、面料和正式程度区分办公、会面与公众露面。",
+        "outfits": [
+          {
+            "file": "derek-1",
+            "label": "办公室日间西装"
+          },
+          {
+            "file": "derek-2",
+            "label": "办公室夜间西装"
+          },
+          {
+            "file": "derek-3",
+            "label": "日常会面西装"
+          },
+          {
+            "file": "derek-4",
+            "label": "片场探班西装"
+          },
+          {
+            "file": "derek-5",
+            "label": "庆功宴礼服"
+          }
+        ]
+      },
+      {
+        "id": "brianna",
+        "name": "Brianna Coleman",
+        "role": "FourOne 说唱担当",
+        "description": "黑色决赛造型用更硬朗的廓形适配说唱表演，白色初选套装和庆功礼服分别对应亮相与胜利时刻。",
+        "outfits": [
+          {
+            "file": "brianna-1",
+            "label": "决赛黑色套装"
+          },
+          {
+            "file": "brianna-2",
+            "label": "初选白色舞台套装"
+          },
+          {
+            "file": "brianna-3",
+            "label": "庆功宴华丽礼服"
+          },
+          {
+            "file": "brianna-4",
+            "label": "粉丝见面会打歌服"
+          }
+        ]
+      },
+      {
+        "id": "leah",
+        "name": "Leah Prescott",
+        "role": "FourOne 舞蹈担当",
+        "description": "白色初舞台到决赛街舞服，用层次和活动量表现身体的爆发力。备战状态沿用同套舞服，只改变汗渍和妆发。",
+        "outfits": [
+          {
+            "file": "leah-1",
+            "label": "决赛街舞服"
+          },
+          {
+            "file": "leah-2",
+            "label": "初舞台白套装"
+          },
+          {
+            "file": "leah-3",
+            "label": "备战出汗状态"
+          },
+          {
+            "file": "leah-4",
+            "label": "广告白衬衫黑裤"
+          }
+        ]
+      },
+      {
+        "id": "victoria",
+        "name": "Victoria Ashby",
+        "role": "流行明星 · 主评审",
+        "description": "用亮片、硬朗剪裁和发布会正装建立镜头前的控制感。办公室和晚宴的衣装随身份场合变化。",
+        "outfits": [
+          {
+            "file": "victoria-1",
+            "label": "黑色亮片表演服"
+          },
+          {
+            "file": "victoria-2",
+            "label": "办公室日常装扮"
+          },
+          {
+            "file": "victoria-3",
+            "label": "发布会装扮"
+          },
+          {
+            "file": "victoria-4",
+            "label": "宴会厅华丽礼服"
+          }
+        ]
+      },
+      {
+        "id": "raymond",
+        "name": "Raymond Cresswell",
+        "role": "小镇剧情角色",
+        "description": "以日常便装贴合小镇和车站场次，和集团高管的都市服装拉开差别。",
+        "outfits": [
+          {
+            "file": "raymond-1",
+            "label": "日常便装"
+          }
+        ]
+      },
+      {
+        "id": "julia",
+        "name": "Julia Merritt",
+        "role": "幕后音乐制作人",
+        "description": "黑色卫衣和制作人常服都收敛轮廓，颁奖典礼版本补足她出现在公开场合时的正式感。",
+        "outfits": [
+          {
+            "file": "julia-1",
+            "label": "黑色卫衣"
+          },
+          {
+            "file": "julia-2",
+            "label": "幕后制作人常服"
+          },
+          {
+            "file": "julia-3",
+            "label": "颁奖典礼裙装/套装"
+          },
+          {
+            "file": "julia-4",
+            "label": "九年前运动服"
+          }
+        ]
+      },
+      {
+        "id": "autumn",
+        "name": "Autumn Hollis",
+        "role": "FourOne 声乐担当",
+        "description": "把美国乡村音乐气质留在舞台装里，广告与日常改用更干净的版型。",
+        "outfits": [
+          {
+            "file": "autumn-1",
+            "label": "美式舞台套装"
+          },
+          {
+            "file": "autumn-2",
+            "label": "早期日常"
+          },
+          {
+            "file": "autumn-3",
+            "label": "晚宴礼服"
+          },
+          {
+            "file": "autumn-4",
+            "label": "广告白衬衫黑裤子"
+          }
+        ]
+      },
+      {
+        "id": "gabriela",
+        "name": "Gabriela Aranda",
+        "role": "Headline 队长",
+        "description": "从排练室的练功服到决赛长手套，区分幕后训练与对外演出。手套是舞台造型的识别点。",
+        "outfits": [
+          {
+            "file": "gabriela-1",
+            "label": "决赛舞台装 · 戴长手套"
+          },
+          {
+            "file": "gabriela-2",
+            "label": "到达酒店私服"
+          },
+          {
+            "file": "gabriela-3",
+            "label": "早期排练室练功服"
+          },
+          {
+            "file": "gabriela-4",
+            "label": "决赛舞台装"
+          }
+        ]
+      },
+      {
+        "id": "monica",
+        "name": "Monica Harwood",
+        "role": "集团全球执行副总裁",
+        "description": "办公室高管套装建立权力感，车内墨镜和宴会礼服保持同一个人的锋利剪裁。",
+        "outfits": [
+          {
+            "file": "monica-1",
+            "label": "办公室高管套装"
+          },
+          {
+            "file": "monica-2",
+            "label": "车内装配墨镜"
+          },
+          {
+            "file": "monica-3",
+            "label": "宴会正装"
+          },
+          {
+            "file": "monica-4",
+            "label": "闪回旧装"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "title": "《Reborn on Thanksgiving》",
+    "genre": "家族故事",
+    "description": "一部剧里同时有农场、家庭聚餐、市集和医院。妆造既用来区分家族关系，也标出同一人物的生活处境如何变化。",
+    "cast": [
+      {
+        "id": "margaret",
+        "name": "Margaret Hayes",
+        "role": "农场继承人 · 主角",
+        "description": "用白衬衫和牛仔裤定下人物的实用底色。换成工装、聚餐服和正式礼服时，角色在家族和公众场合的身份随之变化。",
+        "outfits": [
+          {
+            "file": "margaret-1",
+            "label": "白衬衫牛仔裤"
+          },
+          {
+            "file": "margaret-2",
+            "label": "感恩节聚餐服"
+          },
+          {
+            "file": "margaret-3",
+            "label": "农场日常服"
+          },
+          {
+            "file": "margaret-4",
+            "label": "干练工装"
+          },
+          {
+            "file": "margaret-5",
+            "label": "晚宴高定礼服带高跟"
+          },
+          {
+            "file": "margaret-6",
+            "label": "女总裁职业装"
+          }
+        ]
+      },
+      {
+        "id": "carl",
+        "name": "Carl Hayes",
+        "role": "家族核心对手",
+        "description": "同一个人从体面的家庭聚餐、市集西装走到破旧的流放服。衣服从鲜亮、合身变成旧化、泥泞，交代了他的失势。",
+        "outfits": [
+          {
+            "file": "carl-1",
+            "label": "感恩节装扮"
+          },
+          {
+            "file": "carl-2",
+            "label": "市集西装"
+          },
+          {
+            "file": "carl-3",
+            "label": "劳改马甲"
+          },
+          {
+            "file": "carl-4",
+            "label": "破旧流放服"
+          },
+          {
+            "file": "carl-5",
+            "label": "流放泥污"
+          }
+        ]
+      },
+      {
+        "id": "hunter",
+        "name": "Hunter Sterling",
+        "role": "小镇镇长 · 农场主",
+        "description": "深色定制西装表现镇长在公开场合的分量，衬衫状态与圣诞常服把人物放回较亲近的生活场景。",
+        "outfits": [
+          {
+            "file": "hunter-1",
+            "label": "深色定制西装"
+          },
+          {
+            "file": "hunter-2",
+            "label": "衬衫状态"
+          },
+          {
+            "file": "hunter-3",
+            "label": "得体定制西装"
+          },
+          {
+            "file": "hunter-4",
+            "label": "圣诞前夕常服"
+          }
+        ]
+      },
+      {
+        "id": "jessica",
+        "name": "Jessica Hayes",
+        "role": "家族对手 · Carl 的妻子",
+        "description": "奢华日常与市集礼服都以面料和装饰表现她对体面的执着，衣装破损与落魄便服对应身份转折。",
+        "outfits": [
+          {
+            "file": "jessica-1",
+            "label": "奢华日常装"
+          },
+          {
+            "file": "jessica-2",
+            "label": "早年感恩节装"
+          },
+          {
+            "file": "jessica-3",
+            "label": "市集晚礼服"
+          },
+          {
+            "file": "jessica-4",
+            "label": "毁坏的晚礼服"
+          },
+          {
+            "file": "jessica-5",
+            "label": "落魄便装"
+          }
+        ]
+      },
+      {
+        "id": "arthur",
+        "name": "Arthur",
+        "role": "Margaret 的父亲",
+        "description": "室内开衫用于在亲戚家停留，风衣和行李对应机场离开。同一位家族长辈在两个场次中仍然清楚。",
+        "outfits": [
+          {
+            "file": "arthur-1",
+            "label": "亲戚家室内装"
+          },
+          {
+            "file": "arthur-2",
+            "label": "机场出行装"
+          }
+        ]
+      },
+      {
+        "id": "lily",
+        "name": "Lily Hayes",
+        "role": "失散的女儿",
+        "description": "用矿区工装和回到家庭后的连衣裙讲清身份转变。两种造型的质地差距很大，人物面貌保持连续。",
+        "outfits": [
+          {
+            "file": "lily-1",
+            "label": "高档连衣裙装"
+          },
+          {
+            "file": "lily-2",
+            "label": "矿区苦工装"
+          },
+          {
+            "file": "lily-3",
+            "label": "矿区苦工装 · 被撕裂"
+          }
+        ]
+      },
+      {
+        "id": "eleanor",
+        "name": "Eleanor",
+        "role": "Margaret 的母亲",
+        "description": "浅色针织和温和的日常搭配，区别于女主的工作装和家族对手的装饰性穿衣。",
+        "outfits": [
+          {
+            "file": "eleanor-1",
+            "label": "日常便装"
+          }
+        ]
+      },
+      {
+        "id": "doctor",
+        "name": "医院医生",
+        "role": "传达鉴定结果",
+        "description": "白大褂与内搭马甲让观众不需要对白介绍，就能识别负责交付报告的人。",
+        "outfits": [
+          {
+            "file": "doctor-1",
+            "label": "医生白大褂"
+          }
+        ]
+      },
+      {
+        "id": "nurse",
+        "name": "医院护士",
+        "role": "病房场次角色",
+        "description": "浅蓝刷手服和白色医护鞋突出病房角色的职业属性，与医生的白大褂形成区别。",
+        "outfits": [
+          {
+            "file": "nurse-1",
+            "label": "工作日常"
+          }
+        ]
+      }
+    ]
+  }
+]

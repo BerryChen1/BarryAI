@@ -4,6 +4,7 @@ export interface ProjectItem {
   cardTitle?: string;
   subtitle?: string;
   coverImage: string;
+  coverThumbnail?: string;
   tags?: string[];
   tools?: string[];
   year?: string;
