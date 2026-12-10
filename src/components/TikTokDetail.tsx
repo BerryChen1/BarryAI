@@ -1,573 +1,510 @@
-import React, { useState } from 'react';
-import { 
-  Sparkles, TrendingUp, Users, Eye, Layers, Film, Hammer, 
-  CheckCircle, Zap, ShieldAlert, Workflow, Video, Image as ImageIcon, 
-  Tv, Compass, Award, Star, Cpu, ArrowRight, BookOpen, Clock, 
-  ChevronRight, Play, Terminal, HelpCircle, MonitorPlay, MousePointerClick,
-  ShoppingBag
-} from 'lucide-react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
+import { ArrowDownRight, ArrowRight, Clapperboard, Images, Layers3, LayoutGrid, Pause, Play, Sparkles, ZoomIn } from 'lucide-react';
 import { CustomVideoPlayer } from './CustomVideoPlayer';
+import { PortfolioCastGallery } from './PortfolioCastGallery';
+import { CrateVideoCases } from './CrateVideoCases';
+import { PortfolioFilmGallery } from './PortfolioFilmGallery';
 import { useExperienceTabHistory } from '../utils/experienceTabHistory';
+import './TikTokDetail.css';
 
-const TAB_IDS = ['overview', 'workflow', 'video-cases', 'visual', 'community'] as const;
-
-const AiVideoWorkflowShowcase = React.lazy(() =>
+const AiVideoWorkflowShowcase = lazy(() =>
   import('./AiVideoWorkflowShowcase').then((module) => ({ default: module.AiVideoWorkflowShowcase }))
 );
 
-interface TikTokDetailProps {
+type Tab = 'overview' | 'assets' | 'drama' | 'crate' | 'visual' | 'video-cases';
+type Stills = readonly (readonly [src: string, caption: string, width?: number, height?: number])[];
+interface MediaProps {
   language: 'zh' | 'en';
-  t: (zh: any, en: any) => any;
-  setLightboxUrl: (url: string | null) => void;
+  setLightboxUrl: (url: string) => void;
 }
 
-interface ImageSlotProps {
-  src?: string;
-  alt: string;
-  label: string;
-  subLabel?: string;
-  aspectRatio?: string;
-  className?: string;
-  fitMode?: 'cover' | 'contain' | 'auto';
-  onClickImage?: () => void;
-  setLightboxUrl: (url: string | null) => void;
-}
+const media = '/media/bytedance/';
+const image = '/images/';
+const tabs = [
+  { id: 'overview', label: '经历概览', icon: LayoutGrid },
+  { id: 'assets', label: '剧集资产库', icon: Layers3 },
+  { id: 'drama', label: 'AI 短剧制作', icon: Clapperboard },
+  { id: 'crate', label: 'Crate 创作工作流', icon: Sparkles },
+  { id: 'video-cases', label: 'AI 创意 Skill 设计', icon: Clapperboard },
+  { id: 'visual', label: '美术设计与创意', icon: Images },
+] as const;
 
-const ImageSlot: React.FC<ImageSlotProps> = ({
-  src,
-  alt,
-  label,
-  subLabel,
-  aspectRatio = 'aspect-auto',
-  className = '',
-  fitMode = 'auto',
-  setLightboxUrl
-}) => {
-  const hasValidSrc = src && src.trim().length > 0 && !src.includes('placeholder-reserved');
+const tabIds = tabs.map(({ id }) => id);
 
+const look = (file: string, caption: string) => [media + file + '.webp', caption] as const;
+
+const projects = [
+  {
+    tab: 'assets', title: '剧集资产库', summary: '把人物参考、定妆和分场妆造做成可检索、可调用的生产素材。',
+    still: look('cast/tristan-1', '《I Closed the Portal After the Knight Betrayed Me》角色档案'),
+  },
+  {
+    tab: 'drama', title: 'AI 短剧制作', summary: '从光影样片到镜头 Prompt，看病房、星夜和校园如何呈现不同情绪。',
+    still: look('expansion/featured-film', 'AI 短剧光影样片'),
+  },
+  {
+    tab: 'crate', title: 'Crate 创作工作流', summary: '用参考图起镜，控制表演和运镜，定点修改画面，再进入剪辑交付。',
+    still: look('crate-video/tvc', 'Crate 折叠屏视频广告'),
+  },
+  {
+    tab: 'visual', title: '美术设计与创意', summary: '把市场主题落成主视觉、角色延展、标题与动效物料。',
+    still: [image + '20260823004543750.webp', '美区万圣节主视觉'],
+  },
+] as const;
+
+const castingFlow = [
+  ['拆剧本', '按场次整理人物身份、关系、外观和出镜状态。先找会贯穿全剧的人物，也给独立承担剧情的配角留出位置。'],
+  ['找参考', '在人物库内先筛真人或动画、年龄等基本条件，再结合角色身份和气质找三张参考。候选贴合度接近时，优先选不同来源。'],
+  ['定基础形象', '把三张参考里的发型、剪裁、体态或光影拆开取用，按剧本生成一个新的形象。从正面肖像或全身卡确认人物。'],
+  ['让造型跟剧情走', '同一角色保留面貌、体态和穿衣习惯，再按不同场合设计妆发、衣着和状态。连续场次沿用同一件衣服。'],
+] as const;
+
+const productionSteps = [
+  {
+    label: '剧本拆解', title: '把文本拆成可开拍的场次',
+    desc: '先理清角色动机、关键冲突和反转。把大段背景信息改成能在镜头里发生的动作、对白和反应，定下整部剧的影调。',
+    stills: [[image + '20260823001446451.webp', '剧本适配工作区'], [image + '20260823001507538.webp', '分场拆解路径']],
+  },
+  {
+    label: '资产提取', title: '找出需要反复出现的角色、场景和道具',
+    desc: '从情节中整理出镜人物、空间与叙事道具。例如餐厅既是故事发生的地方，也要交代柜台、座位和走位。支票则承担剧情反转，要为特写准备可读的版式。',
+    stills: [[image + '20260823001518936.webp', '人物与关键元素提取'], [image + '20260823001856907.webp', '餐厅空间资产']],
+  },
+  {
+    label: '视觉定型', title: '用人物卡和空间参考稳住跨镜头画面',
+    desc: '按统一光线和视角制作全身三视图与人物肖像。分镜调用同一套资产图，近景看脸，远景对照体型和服装。',
+    stills: [[image + '20260823001653241.webp', '人物全身三视图与肖像'], [image + '20260823001704016.webp', '另一角色的造型资产'], [image + '20260823001714194.webp', '西装角色的全身与脸部参考']],
+  },
+  {
+    label: '分集节奏', title: '把一集安排成能被感知的情绪转折',
+    desc: '给每段戏安排起点、转折和落点。把对白之间的停顿、反应镜头和集尾悬念放入细纲，用来控制剪辑与生成时长。',
+    stills: [[image + '20260823001957652.webp', '分集细纲工作区'], [image + '20260823002030902.webp', '角色的情绪变化轨迹']],
+  },
+  {
+    label: '逐镜分镜', title: '从细纲落实到机位、景别和表演',
+    desc: '用建立镜头交代空间，特写留给关键道具和表情，反应镜头承接冲突。把人物方向、视线和道具位置写进分镜，让相邻镜头接得上。',
+    stills: [[image + '20260823002101029.webp', '分镜编排节点'], [image + '20260823002116107.webp', '镜头与首帧的对应关系']],
+  },
+  {
+    label: '镜头生成', title: '把镜头要求写成模型能执行的输入',
+    desc: '为每组镜头绑定定妆参考、场景和关键动作。把机位、景别、运镜、台词和表演节奏拆开描述，生成后按同一场戏检查动作与轴线衔接。',
+    stills: [[image + '20260823002153746.webp', '视频提示词与角色参考绑定']],
+  },
+  {
+    label: '成片与宣发', title: '从镜头片段到剪辑、封面和发布物料',
+    desc: '把生成片段按剧情顺序组接，加对白、字幕和配乐。封面提取人物关系和剧情钩子，按竖屏画幅设计，让成片与封面保持相同的影调。',
+    stills: [[image + '20260823002455683.webp', '从人物资产到封面的画布'], [image + '20260823002523720.webp', '竖屏发布海报']],
+  },
+] as const;
+
+const marketVisuals = [
+  [image + '20260823004513076.webp', '美区 · 冬日壁炉'],
+  [image + '20260823004534552.webp', '美区 · 限时榜单'],
+  [image + '20260823004543750.webp', '美区 · 万圣节活动'],
+  [image + '20260823004554431.webp', '巴西 · 宝石收集活动'],
+  [image + '20260823004603275.webp', '日本 · 邀请活动'],
+  [image + '20260823004611443.webp', 'IP 角色 · Din Din'],
+] as const;
+
+function Block({ title, children, description, id }: { title: string; children: ReactNode; description?: string; id?: string }) {
   return (
-    <div 
-      onClick={() => {
-        if (hasValidSrc) {
-          setLightboxUrl(src);
-        }
-      }}
-      className={`group relative rounded-none overflow-hidden border border-white/10 bg-black/40 hover:border-sky-500/40 transition-all duration-300 ${hasValidSrc ? 'cursor-pointer' : 'cursor-default'} ${className}`}
-    >
-      <div className={`w-full ${aspectRatio !== 'aspect-auto' ? aspectRatio : ''} flex flex-col items-center justify-center relative overflow-hidden`}>
-        {hasValidSrc ? (
-          <>
-            <img loading="lazy" decoding="async" 
-              src={src} 
-              alt={alt} 
-              className={`w-full h-auto max-h-[85vh] ${fitMode === 'cover' ? 'h-full object-cover' : 'object-contain'} group-hover:scale-[1.01] transition-transform duration-500`}
-              referrerPolicy="no-referrer"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-between p-3 pointer-events-none">
-              <span className="text-xs text-white/90 font-medium truncate drop-shadow">{label}</span>
-              <span className="text-[10px] bg-sky-500/90 text-white px-2 py-0.5 rounded-full flex items-center gap-1 shadow">
-                <Eye className="w-3 h-3" /> 查看原图
-              </span>
-            </div>
-          </>
-        ) : (
-          <div className="flex flex-col items-center justify-center text-center gap-2 relative z-10 w-full min-h-[140px] p-4 bg-black/40 hover:bg-sky-950/10 hover:border-sky-400/30 transition-colors">
-            <div className="w-9 h-9 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-sky-400 group-hover:scale-110 group-hover:bg-sky-500/10 transition-all">
-              <ImageIcon className="w-4 h-4" />
-            </div>
-            <div className="flex flex-col gap-0.5">
-              <span className="text-xs font-semibold text-zinc-200 tracking-wide">{label}</span>
-              {subLabel && <span className="text-[11px] text-zinc-400 font-mono">{subLabel}</span>}
-            </div>
-            <div className="mt-1 px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-[10px] text-zinc-400 font-mono tracking-tight">
-              留图槽位 · 待置入图片
-            </div>
-          </div>
-        )}
+    <section className="tt-work-block" id={id} tabIndex={id ? -1 : undefined}>
+      <div className="tt-work-block-head">
+        <h4>{title}</h4>
+        {description && <p>{description}</p>}
       </div>
+      {children}
+    </section>
+  );
+}
+
+function Intro({ title, children }: { title: string; children: ReactNode }) {
+  return <header className="tt-work-intro"><h3>{title}</h3><p>{children}</p></header>;
+}
+
+function StillGallery({ stills, setLightboxUrl, columns = 2, format = 'wide' }: {
+  stills: Stills;
+  setLightboxUrl: MediaProps['setLightboxUrl'];
+  columns?: 2 | 3 | 4 | 6;
+  format?: 'wide' | 'portrait' | 'native';
+}) {
+  return (
+    <div className={`tt-work-gallery tt-work-cols-${columns} tt-work-format-${format}`}>
+      {stills.map(([src, caption, width, height]) => (
+        <figure className="tt-work-figure" key={src}>
+          <button type="button" className="tt-work-image" onClick={() => setLightboxUrl(src)} aria-label={`放大查看 ${caption}`}>
+            <img src={src} alt={caption} width={width} height={height} loading="lazy" decoding="async" />
+            <ZoomIn size={15} aria-hidden="true" />
+          </button>
+          <figcaption>{caption}</figcaption>
+        </figure>
+      ))}
     </div>
   );
-};
+}
 
-export function TikTokDetail({ language, t, setLightboxUrl }: TikTokDetailProps) {
-  const [activeTab, changeTab] = useExperienceTabHistory(1, TAB_IDS);
-  const [activeStep, setActiveStep] = useState(1);
-  const [imageMap] = useState<Record<string, string>>({
-    // Part 1: AI Short Drama
-    sevenStepsFlowchart: "/images/20260823000614377.webp",
-    sevenStepsOperationStep: "/images/20260823000723178.webp",
-    posterBefore: "/images/20260823000749724.webp",
-    posterAfter: "/images/20260823000809612.webp",
-    encapsulatedWorkflow1: "/images/20260823001152779.webp",
-    encapsulatedWorkflow2: "/images/20260823001325012.webp",
-    encapsulatedWorkflow3: "/images/20260823001335882.webp",
-    encapsulatedWorkflow4: "/images/20260823001350298.webp",
-    encapsulatedWorkflow5: "/images/20260823001401307.webp",
-    tikTokDramaAccount1: "/images/20260823001418561.webp",
-    tikTokDramaAccount2: "/images/20260823001431959.webp",
-    step1Flowchart1: "/images/20260823001446451.webp",
-    step1Flowchart2: "/images/20260823001507538.webp",
-    step2Flowchart1: "/images/20260823001518936.webp",
-    step2Flowchart2: "/images/20260823001531193.webp",
-    step3Workflow: "/images/20260823001549163.webp",
-    step3AssetChar1: "/images/20260823001653241.webp",
-    step3AssetChar2: "/images/20260823001704016.webp",
-    step3AssetChar3: "/images/20260823001714194.webp",
-    step3AssetSceneProp1: "/images/20260823001856907.webp",
-    step3AssetSceneProp2: "/images/20260823001907318.webp",
-    step4Workflow: "/images/20260823001957652.webp",
-    step4EmotionCurve: "/images/20260823002030902.webp",
-    step5Workflow: "/images/20260823002101029.webp",
-    step5Storyboards: "/images/20260823002116107.webp",
-    step6PromptSample: "/images/20260823002153746.webp",
-    step7Workflow: "/images/20260823002455683.webp",
-    step7PosterResult: "/images/20260823002523720.webp",
-
-    // Part 2: AI Visual
-    caseUSWinter: "/images/20260823004513076.webp",
-    caseUSRanking: "/images/20260823004534552.webp",
-    caseUSHalloween: "/images/20260823004543750.webp",
-    caseBRStar: "/images/20260823004554431.webp",
-    caseJPInvite: "/images/20260823004603275.webp",
-    caseIPExtend: "/images/20260823004611443.webp",
-    workflowOpsFourSteps: "/images/20260823004722116.webp",
-    workflowHalloweenCase: "/images/20260823004740729.webp",
-    workflowIPFourSteps: "/images/20260823004803580.webp",
-    workflowTitleThreeSteps: "/images/20260823004814650.webp",
-    modelSeedream3D: "/images/20260823004827027.webp",
-    modelSeedreamIllust: "/images/20260823004836994.webp",
-    modelSeedream4Style: "/images/20260823004903227.webp",
-    modelSeedream4Lineart: "/images/20260823004911977.webp",
-    modelTipFastGen: "/images/20260823004922930.webp",
-    modelTipFaceChange: "/images/20260823004932069.webp",
-    modelTipSceneChange: "/images/20260823004941682.webp",
-    promptI2TInvert: "/images/20260823004955434.webp",
-    promptI2TCompare: "/images/20260823005006558.webp",
-    promptStructure3D: "/images/20260823005015538.webp",
-    promptCrateFlow: "/images/20260823005030277.webp",
-    promptCrateNodeFireplace: "/images/20260823005038132.webp",
-    promptCrateToucan: "/images/20260823005046371.webp",
-
-    // Part 3: Community Ops
-    communityPlacement1: "/images/20260823005642828.webp",
-    communityPlacement2: "/images/20260823005650942.webp",
-    communityPlacement3: "/images/20260823005650942.webp",
-  });
-
-  const tabs = [
-    { id: 'overview', label: t('项目概述', 'Overview'), icon: Compass },
-    { id: 'workflow', label: t('AI短剧工作流', 'AI Drama Workflow'), icon: Film },
-    { id: 'video-cases', label: t('AI创意Skill设计', 'AI Creative Skill Design'), icon: Sparkles },
-    { id: 'visual', label: t('AI视觉设计', 'AI Visual Design'), icon: Layers },
-    { id: 'community', label: t('资产与社区沉淀', 'Community & Assets'), icon: Users }
-  ];
-
+function GifDemo({ name, poster, title, description }: { name: string; poster: string; title: string; description: string }) {
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   return (
-    <div className="flex flex-col gap-6 text-zinc-350 font-sans">
-      {/* Header Info */}
-      <div className="p-6 sm:p-8 rounded-none border border-white/5 bg-white/[0.02] flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <span className="text-xs text-sky-400 font-mono font-semibold uppercase tracking-wider">
-            {t("字节跳动抖音集团 · 北京", "ByteDance Douyin Group • Beijing")}
-          </span>
-          <h2 className="text-2xl md:text-3xl font-bold text-white tracking-wide">
-            {t("AIGC 工作流设计与体系搭建", "AIGC Workflow Design & System Building")}
-          </h2>
-          <p className="text-sm md:text-base text-zinc-300">
-            {t("参与共建 AI 短剧生产标准、视觉自动化工作流与 Crate 社区运营库", "Co-building AI Drama production standards, visual automation workflows, and Crate community operations.")}
-          </p>
-        </div>
-        
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4 border-t border-white/5 text-sm">
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-500 text-xs uppercase">职位</span>
-            <span className="text-zinc-200">多媒体设计 (AIGC方向)</span>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="text-zinc-500 text-xs uppercase">时间</span>
-            <span className="text-zinc-200">2026.07 — 至今</span>
-          </div>
-          <div className="flex flex-col gap-1 md:col-span-2">
-            <span className="text-zinc-500 text-xs uppercase">团队</span>
-            <span className="text-zinc-200">TikTok-Design-Creative</span>
-          </div>
-        </div>
-      </div>
+    <figure className="tt-work-gif">
+      <img src={media + (playing ? name + '.gif' : poster + '.webp')} alt={title} loading="lazy" decoding="async" />
+      <figcaption>
+        <div><strong>{title}</strong><p>{description}</p></div>
+        <button type="button" aria-label={`${playing ? '暂停' : '播放'}${title}动图`} onClick={() => setPlaying(!playing)}>
+          {playing ? <Pause size={15} /> : <Play size={15} />}
+        </button>
+      </figcaption>
+    </figure>
+  );
+}
 
-      {/* Tabs Navigation */}
-      <div className="flex overflow-x-auto no-scrollbar gap-2 p-1 bg-white/[0.02] rounded-none border border-white/5">
-        {tabs.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => changeTab(tab.id)}
-            className={`flex items-center gap-2 px-4 py-2.5 rounded-none text-sm font-medium transition-all whitespace-nowrap ${
-              activeTab === tab.id 
-                ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' 
-                : 'text-zinc-400 hover:bg-white/5 hover:text-zinc-200 border border-transparent'
-            }`}
-          >
-            <tab.icon className="w-4 h-4" />
-            {tab.label}
+function FilmPlayer({ name, title, language, portrait = false }: { name: string; title: string; language: MediaProps['language']; portrait?: boolean }) {
+  return (
+    <figure className="tt-work-figure">
+      <CustomVideoPlayer src={media + name + '.mp4'} poster={media + name + '.webp'} language={language}
+        aspectRatio={portrait ? 'aspect-[9/16]' : 'aspect-video'} />
+      <figcaption>{title}</figcaption>
+    </figure>
+  );
+}
+
+function Overview({ open }: { open: (tab: Tab) => void }) {
+  return (
+    <>
+      <Intro title="项目概览">
+        从角色长什么样、镜头怎么拍，到活动视觉如何呈现，我把创意落成具体的图像和影像，也把用得顺手的做法整理成能交给团队继续创作的流程。
+      </Intro>
+      <div className="tt-work-projects">
+        {projects.map((project) => (
+          <button type="button" key={project.tab} className="tt-work-project" onClick={() => open(project.tab)}>
+            <img src={project.still[0]} alt="" loading="lazy" />
+            <span><strong>{project.title}</strong><span>{project.summary}</span></span>
+            <ArrowDownRight size={22} aria-hidden="true" />
           </button>
         ))}
       </div>
+    </>
+  );
+}
 
-      {/* Tab Content: 项目概述 */}
-      {activeTab === 'overview' && (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="p-6 rounded-none border border-white/5 bg-white/[0.015] flex flex-col gap-4">
-            <h3 className="text-lg font-bold text-white flex items-center gap-2">
-              <Compass className="w-5 h-5 text-sky-400" /> 协作视角下的业务挑战
-            </h3>
-            <p className="text-zinc-300 leading-relaxed font-light text-sm sm:text-base">
-              TikTok Crate 是字节内部的一站式 AI 创作平台。我的核心工作是协助团队解决“如何把零散的 AIGC 技巧变成稳定、可复用的高效团队工作流”的问题。通过与各业务方的紧密配合，推动工作流在实际业务中跑通。
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-              <div className="p-4 rounded-none border border-sky-500/20 bg-sky-500/[0.03] flex flex-col gap-2">
-                <span className="text-sky-300 font-bold">1. AI 短剧标准共建</span>
-                <p className="text-xs text-zinc-400">帮助团队梳理出七步协同工作流与五条核心画质约束，实现从单集 Demo 到 30+ 集批量矩阵的高品质交付。</p>
-              </div>
-              <div className="p-4 rounded-none border border-purple-500/20 bg-purple-500/[0.03] flex flex-col gap-2">
-                <span className="text-purple-300 font-bold">2. 视觉流提效落地</span>
-                <p className="text-xs text-zinc-400">总结出三条业务高频适用的生产链路，配合选型与提示词规范，使运营设计的交付效率大幅攀升。</p>
-              </div>
-              <div className="p-4 rounded-none border border-emerald-500/20 bg-emerald-500/[0.03] flex flex-col gap-2">
-                <span className="text-emerald-300 font-bold">3. 沉淀社区资产库</span>
-                <p className="text-xs text-zinc-400">参与平台社区建设，将沉淀好的 SOP 与模块化组件分发给全团队，推动创作工具的普及与常态化活跃。</p>
-              </div>
-            </div>
+function SectionJump({ target, label, detail }: { target: string; label: string; detail: string }) {
+  return (
+    <button className="tt-work-jump" type="button" onClick={() => {
+      const section = document.getElementById(target);
+      section?.scrollIntoView({ block: 'start' });
+      section?.focus({ preventScroll: true });
+    }}>
+      <span><strong>{label}</strong><small>{detail}</small></span>
+      <ArrowDownRight size={20} aria-hidden="true" />
+    </button>
+  );
+}
+
+function Assets({ setLightboxUrl }: MediaProps) {
+  return (
+    <>
+      <Intro title="让角色从一张参考图走进整部剧">
+        我参与整理海外经典影视和 TikTok 短剧的角色参考，并把「读剧本、找参考、定形象、做妆造」串成一个 Skill。角色参考可按来源、画风、题材与人物定位筛选。Skill 把查到的参考变成剧本角色自己的形象，再交给分镜和视频继续用。
+      </Intro>
+      <div className="tt-work-jumps">
+        <SectionJump target="tiktok-cast-gallery" label="浏览剧集角色与妆造" detail="从奇幻王国到现代日常，看设计如何随剧情变化" />
+        <SectionJump target="tiktok-assets-impact" label="团队协作与收益" detail="看角色卡怎样进入分镜、生成和补拍" />
+      </div>
+      <ol className="tt-work-steps">
+        {castingFlow.map(([title, desc]) => <li key={title}><h4>{title}</h4><p>{desc}</p></li>)}
+      </ol>
+      <Block title="从检索到选角，实际怎么操作">
+        <div className="tt-work-pair">
+          <GifDemo name="library-search" poster="search-demo" title="在库里找角色参考" description="输入人物记忆点或剧名，用分类缩小范围，再浏览形象和多视图。" />
+          <GifDemo name="library-casting" poster="casting-demo" title="从人物描述进入选角" description="填写角色信息或导入剧本，按人物条件匹配参考，进入定妆和阵容查看。" />
+        </div>
+        <StillGallery stills={[look('drama-library', '剧集资产库的搜索与筛选'), look('drama-casting-case', '《Underworld Boss》阵容与参考角色')]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+
+      <Block id="tiktok-cast-gallery" title="剧集角色与妆造档案"
+        description="先看奇幻与现代双线故事中的人物。点选角色，可以看铠甲、宫装、现代便服如何跟着身份和场景变化。">
+        <PortfolioCastGallery onImage={setLightboxUrl} />
+      </Block>
+
+      <Block title="在阵容里管理多套造型"
+        description="制作时可以从整组阵容点进某个角色，先确认基础形象，再按办公、会议或晚宴等场次看造型。角色有变化时，还能保留旧形象供后续镜头回看。">
+        <StillGallery format="native" stills={[[
+          media + 'wardrobe-prd.webp', '交互演示 · 同一角色的基础形象与分场造型', 1450, 741,
+        ]]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+
+      <Block id="tiktok-assets-impact" title="团队协作 · 一次定妆，整部剧沿用"
+        description="我把选角经验交付成可搜索的资产库和可调用的 Skill。美术定好的角色、场景和关键道具能直接交给分镜与视频制作，接手一个场次就能找到它该用的参考。">
+        <div className="tt-work-method-row">
+          <div><h5>美术把形象定下来</h5><p>角色卡同时带着肖像、全身参考与分场妆造，团队在排镜前就能确定这一场该穿什么。</p></div>
+          <div><h5>分镜和生成共用参考</h5><p>餐厅一场用同一角色与空间参考排正反打，支票特写沿用独立的道具图，保持画面关系。</p></div>
+          <div><h5>补拍只换有变化的素材</h5><p>某一场要改衣服，就更新该场的妆造并重做相关镜头。定好的角色面貌、空间和其他场次继续沿用。</p></div>
+        </div>
+        <StillGallery columns={3} stills={[
+          [image + '20260823001653241.webp', '全身多视图与肖像'],
+          [image + '20260823001856907.webp', '餐厅内景与空间关系'],
+          [image + '20260823001907318.webp', '关键道具 · 百万支票'],
+        ]} setLightboxUrl={setLightboxUrl} />
+        <details className="tt-work-estimate">
+          <summary>效率示例 · 同一角色出现在多个场次时</summary>
+          <p>以同一角色出现在 6 场戏为例。若每场重新找参考需 10 分钟，共 60 分钟。先用 20 分钟建卡，再用每场 2 分钟调取，共 32 分钟，人工整理时间可省约 47%。示例按上述假设计算，只计找图、建卡和调用耗时。</p>
+        </details>
+      </Block>
+    </>
+  );
+}
+
+function Drama({ language, setLightboxUrl }: MediaProps) {
+  const [step, setStep] = useState(0);
+  const current = productionSteps[step];
+  return (
+    <>
+      <div id="tiktok-film-gallery" className="tt-film-first">
+        <Intro title="AI 短剧制作">
+          从病房的冷白窗光，到星夜柱廊的蓝金反差，再到校园的暖色逆光，光线跟着人物情绪换场。先看短片，再选镜头看构图、用光与表演怎么写进 Prompt。
+        </Intro>
+        <PortfolioFilmGallery language={language} />
+      </div>
+      <SectionJump target="tiktok-drama-impact" label="团队协作与上线结果" detail="从并行制片、局部补拍到账号发布" />
+      <Block title="另一部短剧的制作与剪辑"
+        description="从剧本拆解、角色与场景设计做到分镜、生成和剪辑。用实拍思路安排走位、眼线和镜头衔接。">
+        <div className="tt-work-drama-lead">
+          <FilmPlayer name="drama-edit" title="竖屏剪辑样片 · 约 1 分钟" language={language} portrait />
+          <div>
+            <h4>从画布分镜到一段完整的戏</h4>
+            <p>先把剧本拆成能生成的镜头组，在画布里把角色卡、场景首帧、台词和运动提示连起来。生成素材之后再回到剪辑，处理镜头衔接和对白节奏。</p>
+            <StillGallery format="native" stills={[[image + '20260823000723178.webp', '从剧本到发布海报的短剧画布']]} columns={2} setLightboxUrl={setLightboxUrl} />
           </div>
         </div>
-      )}
-
-      {/* Tab Content: AI短剧工作流 */}
-      {activeTab === 'workflow' && (
-        <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          
-          {/* Section: 怎么做 - 全景流程 */}
-          <div className="flex flex-col gap-4">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Workflow className="w-5 h-5 text-sky-400" /> 打造可控的视频生产工作流
-            </h3>
-            <p className="text-zinc-300 text-sm">
-              为了实现稳定、批量的电影级短剧生产，我们梳理出了贯穿前中后期的<strong className="text-sky-300 font-medium">「七步协同工作流」</strong>，并全面适配了 seedance2.5 模型新版本，大幅优化复杂运动轨迹与镜头时间一致性。
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <ImageSlot 
-                src={imageMap.sevenStepsFlowchart}
-                alt="七步协同工作流全景图" 
-                label="七步协同工作流全景图" 
-                subLabel="主链路推演"
-                aspectRatio="aspect-auto" setLightboxUrl={setLightboxUrl} 
-              />
-              <ImageSlot 
-                src={imageMap.sevenStepsOperationStep}
-                alt="操作步骤说明" 
-                label="操作步骤说明与界面" 
-                subLabel="按步骤自动化协同"
-                aspectRatio="aspect-auto" setLightboxUrl={setLightboxUrl} 
-              />
-            </div>
+      </Block>
+      <Block title="从剧本到成片的七个制作环节" description="每一步展示它交给下一步的具体素材。">
+        <div className="tt-work-workbench">
+          <div role="group" aria-label="制作环节" className="tt-work-step-nav">
+            {productionSteps.map((item, index) => (
+              <button type="button" key={item.label} aria-pressed={index === step} onClick={() => setStep(index)}>{item.label}</button>
+            ))}
           </div>
-
-          {/* Section: 七步拆解 (Stepper) */}
-          <div className="flex flex-col gap-4 p-5 rounded-none border border-white/5 bg-white/[0.015]">
-            <h4 className="text-base font-bold text-white">深入拆解：七步工作流的每环细节</h4>
-            <div className="flex overflow-x-auto no-scrollbar gap-2 pb-2">
-              {[1,2,3,4,5,6,7].map(step => (
-                <button
-                  key={step}
-                  onClick={() => setActiveStep(step)}
-                  className={`flex-shrink-0 px-4 py-2 rounded-none text-xs font-mono font-bold transition-all ${
-                    activeStep === step 
-                      ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30' 
-                      : 'bg-black/40 text-zinc-500 border border-white/10 hover:bg-white/5 hover:text-zinc-300'
-                  }`}
-                >
-                  Step {step}
-                </button>
-              ))}
-            </div>
-
-            <div className="pt-2 animate-in fade-in duration-300">
-              {activeStep === 1 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 1: 剧本适配拆解</h5>
-                    <p className="text-sm text-zinc-300">把原始长篇剧本改写成可开拍的演绎剧底稿。提取主线冲突，梳理人物情绪钩子，按短剧节奏重组为强开场、密集反转的结构。</p>
-                    <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-none">
-                      <span className="text-xs text-rose-300 font-semibold">底线要求：</span>
-                      <p className="text-xs text-rose-200/70 mt-1">底稿必须自洽（人物、空间无矛盾），全篇称谓统一，作为后续所有步骤的唯一事实来源。</p>
-                    </div>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step1Flowchart1} alt="拆解1" label="情绪曲线重组" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step1Flowchart2} alt="拆解2" label="单场景底稿" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-              {activeStep === 2 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 2: 资产信息提取</h5>
-                    <p className="text-sm text-zinc-300">从底稿中结构化抽取关键元素：包含所有出场人物的外貌与独有记忆点，以及场景结构与核心道具，为后续生图提供统一变量。</p>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step2Flowchart1} alt="特征抽取" label="角色特征提取" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step2Flowchart2} alt="场景清单" label="核心场景清单" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-              {activeStep === 3 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 3: 资产图库搭建</h5>
-                    <p className="text-sm text-zinc-300">确立全片唯一风格锚点，生成统一风格的定妆图、场景图。通过“去油腻四层锁”确保角色形象跨图不漂移，拒绝塑料感。</p>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step3Workflow} alt="图库流程" label="资产搭建链路" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step3AssetChar1} alt="定妆1" label="角色资产 01" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step3AssetChar2} alt="定妆2" label="角色资产 02" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step3AssetChar3} alt="定妆3" label="角色资产 03" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step3AssetSceneProp1} alt="场景" label="场景资产" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step3AssetSceneProp2} alt="道具" label="道具资产" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-              {activeStep === 4 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 4: 剧本细纲设计</h5>
-                    <p className="text-sm text-zinc-300">把底稿拆成逐集、逐 Beat 的叙事细纲。合理分布情绪曲线，确保单 Beat 密度足量，集尾锚定悬念逼迫追更。</p>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step4Workflow} alt="细纲" label="逐 Beat 叙事细化" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step4EmotionCurve} alt="曲线" label="情绪张力分布" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-              {activeStep === 5 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 5: 逐镜分镜统筹</h5>
-                    <p className="text-sm text-zinc-300">把细纲落成逐镜分镜。运用建立镜、特写组、反应镜、终局特写的组合规律，同时强制锁定 180° 轴线和空间坐标。</p>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step5Workflow} alt="分镜链" label="分镜节点编排" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step5Storyboards} alt="i2v锚定" label="首帧锚定规范" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-              {activeStep === 6 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 6: 视频提示词翻译与产出</h5>
-                    <p className="text-sm text-zinc-300">将分镜转化为生成模型可理解的提示词，包含机位、景别、运镜和口型同步细节。点击生成后直接串接资产出片。</p>
-                  </div>
-                  <div className="flex flex-col gap-4">
-                    <div className="w-full max-w-3xl mx-auto">
-                      <ImageSlot src={imageMap.step6PromptSample} alt="面板" label="提示词结构化" setLightboxUrl={setLightboxUrl} />
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-zinc-500 text-center">Beat 1 视频</span>
-                        <CustomVideoPlayer src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/douyin%20shortdrama/29.mp4" language={language} aspectRatio="aspect-[9/16]" />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-zinc-500 text-center">Beat 2 视频</span>
-                        <CustomVideoPlayer src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/douyin%20shortdrama/30.mp4" language={language} aspectRatio="aspect-[9/16]" />
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-[10px] text-zinc-500 text-center">合成短片</span>
-                        <CustomVideoPlayer src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/douyin%20shortdrama/31.mp4" language={language} aspectRatio="aspect-[9/16]" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-              {activeStep === 7 && (
-                <div className="flex flex-col gap-6">
-                  <div className="space-y-3">
-                    <h5 className="text-lg font-bold text-white">Step 7: 剧集海报设计</h5>
-                    <p className="text-sm text-zinc-300">提炼核心矛盾与人物关系基调，推导出能抓人眼球的视觉钩子，最终产出统一质感的 9:16 宣发海报。</p>
-                  </div>
-                  <div className="flex-1 flex flex-col gap-4">
-                    <ImageSlot src={imageMap.step7Workflow} alt="海报推导" label="视觉钩子推导" setLightboxUrl={setLightboxUrl} />
-                    <ImageSlot src={imageMap.step7PosterResult} alt="成图" label="最终海报成图" setLightboxUrl={setLightboxUrl} />
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Section: 成果对比与规模落地 */}
-          <div className="flex flex-col gap-6">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <TrendingUp className="w-5 h-5 text-sky-400" /> 质感升级与规模落地
-            </h3>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* 对比：海报与视频 */}
-              <div className="p-5 rounded-none border border-white/5 bg-white/[0.015] flex flex-col gap-4">
-                <h4 className="text-sm font-semibold text-sky-300">品质跨越：直观对比与去油腻策略</h4>
-                <p className="text-xs text-zinc-400">通过五条硬约束（统一风格后缀、空间坐标锁、活人感微表情描写等），让画面摆脱塑料感，实现电影级质感。</p>
-                <div className="grid grid-cols-2 gap-2">
-                  <ImageSlot src={imageMap.posterBefore} alt="前" label="优化前：较塑料" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.posterAfter} alt="后" label="优化后：电影级" setLightboxUrl={setLightboxUrl} />
-                  <div className="flex flex-col gap-1">
-                    <CustomVideoPlayer src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/douyin%20shortdrama/3.mp4" language={language} aspectRatio="aspect-[9/16]" />
-                    <span className="text-[10px] text-zinc-500 text-center">优化前成片</span>
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <CustomVideoPlayer src="https://pub-0ffb6a41279f413d9d362b7df1b92573.r2.dev/douyin%20shortdrama/4.mp4" language={language} aspectRatio="aspect-[9/16]" />
-                    <span className="text-[10px] text-sky-400 text-center">优化后成片</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 落地：账号矩阵图集 */}
-              <div className="p-5 rounded-none border border-white/5 bg-white/[0.015] flex flex-col gap-4">
-                <h4 className="text-sm font-semibold text-sky-300">规模落地：跑通矩阵账号与 30+ 爆款剧</h4>
-                <p className="text-xs text-zinc-400">我们将全流程封装入 Crate 平台看板，打通批量出图出片通道，成功推送到实际业务端的 TikTok 短剧账号矩阵中。</p>
-                {/* 网格对齐展示 */}
-                <div className="grid grid-cols-2 gap-2">
-                  <ImageSlot src={imageMap.encapsulatedWorkflow1} alt="看" label="多节点全景看板" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.encapsulatedWorkflow2} alt="流" label="脚本自动派发流" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.encapsulatedWorkflow3} alt="资" label="资产关联节点" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.encapsulatedWorkflow4} alt="镜" label="分镜链式编排" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.tikTokDramaAccount1} alt="账" label="TikTok 矩阵主页 01" setLightboxUrl={setLightboxUrl} />
-                  <ImageSlot src={imageMap.tikTokDramaAccount2} alt="据" label="单集数据转化验证" setLightboxUrl={setLightboxUrl} />
-                </div>
-                {/* One remaining from the 5 encapsulated screenshots */}
-                <div className="w-full mt-1">
-                  <ImageSlot src={imageMap.encapsulatedWorkflow5} alt="测" label="生成监视与质检" setLightboxUrl={setLightboxUrl} />
-                </div>
-              </div>
-            </div>
+          <div className="tt-work-step-view" aria-live="polite">
+            <h5>{current.title}</h5>
+            <p>{current.desc}</p>
+            <StillGallery stills={current.stills} columns={current.stills.length === 3 ? 3 : 2} format="native" setLightboxUrl={setLightboxUrl} />
           </div>
         </div>
-      )}
+      </Block>
 
-      {/* Tab Content: AI 创意 Skill 设计 */}
-      {activeTab === 'video-cases' && (
-        <React.Suspense
-          fallback={(
-            <div className="flex min-h-64 items-center justify-center border border-white/5 bg-white/[0.015] text-sm text-zinc-500">
-              正在加载完整案例…
-            </div>
-          )}
-        >
-          <AiVideoWorkflowShowcase setLightboxUrl={setLightboxUrl} />
-        </React.Suspense>
-      )}
-
-      {/* Tab Content: AI视觉设计 */}
-      {activeTab === 'visual' && (
-        <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="flex flex-col gap-4">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Layers className="w-5 h-5 text-purple-400" /> 沉淀视觉工作流，让设计交付提效提质
-            </h3>
-            <p className="text-sm text-zinc-300">
-              在日常运营设计中，协助团队沉淀了三条高复用性的生产流与一整套模型选型思路，帮助业务端快速响应海量物料需求。
-            </p>
+      <Block title="先看镜头组，再看成片迭代"
+        description="分段生成便于分别处理人物动作和机位，合成时再统一画面质感与镜头节奏。两段镜头素材与前后两版样片都可以直接播放。">
+        <div className="tt-work-film-grid">
+          <FilmPlayer name="drama-beat-a" title="生成片段一 · 约 30 秒" language={language} portrait />
+          <FilmPlayer name="drama-beat-b" title="生成片段二 · 约 30 秒" language={language} portrait />
+          <FilmPlayer name="drama-first-pass" title="画面迭代 · 初版" language={language} portrait />
+          <FilmPlayer name="drama-after" title="画面迭代 · 调整后" language={language} portrait />
+        </div>
+      </Block>
+      <Block id="tiktok-drama-impact" title="团队协作 · 从分段制作到剧集上线"
+        description="我把剧本、人物卡、分镜和生成片段接入同一套制作流程，并把影调和剧情钩子延续到正片、封面与发布物料。团队可以按镜头组分工，剪辑拿到同样的参考和交付顺序。">
+        <div className="tt-work-method-row">
+          <div><h5>分镜定下来就能并行制作</h5><p>制作成员共用人物、场景和动作要求，能同时推进不同段落。合片时按分镜顺序还原叙事。</p></div>
+          <div><h5>发现问题就回到对应镜头</h5><p>表演、机位或道具需要调整时，沿用原参考重做这一组，其余片段可以先剪、加字幕和配乐。</p></div>
+          <div><h5>成片和封面能一并交接</h5><p>正片的角色关系和情绪延续到竖屏封面，运营能直接看到这一集的剧情钩子与成片对应关系。</p></div>
+        </div>
+        <div className="tt-work-publication">
+          <div>
+            <p className="tt-work-stat-label">发布案例 · 剧集页</p>
+            <h5>Winning Her Back, One Kid at a Time</h5>
+            <p className="tt-work-stat"><strong>约 38 万</strong><span>次观看</span></p>
+            <StillGallery stills={[[image + '20260823001431959.webp', 'TikTok 剧集页 · 观看数据见右侧剧集封面']]} setLightboxUrl={setLightboxUrl} />
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-4">
-              <h4 className="text-sm font-semibold text-purple-300">多场景业务真实落地成果</h4>
-              <div className="grid grid-cols-2 gap-2">
-                <ImageSlot src={imageMap.caseUSWinter} alt="1" label="美区冬日主题" setLightboxUrl={setLightboxUrl} />
-                <ImageSlot src={imageMap.caseUSRanking} alt="2" label="限时榜单" setLightboxUrl={setLightboxUrl} />
-                <ImageSlot src={imageMap.caseUSHalloween} alt="3" label="万圣节视觉" setLightboxUrl={setLightboxUrl} />
-                <ImageSlot src={imageMap.caseBRStar} alt="4" label="巴西通案" setLightboxUrl={setLightboxUrl} />
-                <ImageSlot src={imageMap.caseJPInvite} alt="5" label="日本拉新活动" setLightboxUrl={setLightboxUrl} />
-                <ImageSlot src={imageMap.caseIPExtend} alt="6" label="IP 角色延展" setLightboxUrl={setLightboxUrl} />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-6">
-              <div className="flex flex-col gap-3">
-                <h4 className="text-sm font-semibold text-purple-300">三条高优自动化工作流</h4>
-                <div className="space-y-2">
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded-none flex gap-3">
-                    <span className="text-purple-400 font-bold">1</span>
-                    <div>
-                      <p className="text-sm font-medium text-zinc-200">高质量运营图工作流 (提效 150%)</p>
-                      <p className="text-xs text-zinc-400 mt-1">多模型生图 → 细节精修 → 静帧输出及抠图 → 动效转化。</p>
-                    </div>
-                  </div>
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded-none flex gap-3">
-                    <span className="text-purple-400 font-bold">2</span>
-                    <div>
-                      <p className="text-sm font-medium text-zinc-200">IP 全案延展工作流 (提效 200%)</p>
-                      <p className="text-xs text-zinc-400 mt-1">三视图定角 → 换装与姿势泛化 → 场景适配 → 动态赋予。</p>
-                    </div>
-                  </div>
-                  <div className="p-3 bg-white/[0.02] border border-white/5 rounded-none flex gap-3">
-                    <span className="text-purple-400 font-bold">3</span>
-                    <div>
-                      <p className="text-sm font-medium text-zinc-200">标题物料生成工作流 (提效 200%)</p>
-                      <p className="text-xs text-zinc-400 mt-1">文本指令发散 → 智能抠出 → 矢量化进入 Figma 编排。</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex gap-2 mt-2">
-                  <div className="flex-1"><ImageSlot src={imageMap.workflowOpsFourSteps} alt="wf1" label="运营图流" setLightboxUrl={setLightboxUrl} /></div>
-                  <div className="flex-1"><ImageSlot src={imageMap.workflowHalloweenCase} alt="wfcase" label="万圣节全案" setLightboxUrl={setLightboxUrl} /></div>
-                  <div className="flex-1"><ImageSlot src={imageMap.workflowIPFourSteps} alt="wf2" label="IP 全案流" setLightboxUrl={setLightboxUrl} /></div>
-                  <div className="flex-1"><ImageSlot src={imageMap.workflowTitleThreeSteps} alt="wf3" label="标题生成流" setLightboxUrl={setLightboxUrl} /></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-col gap-4 p-5 rounded-none border border-white/5 bg-white/[0.015]">
-            <h4 className="text-sm font-semibold text-purple-300">实战中的“选型与提示词”方法论</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              <ImageSlot src={imageMap.modelSeedream3D} alt="m1" label="Seedream 3D" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.modelSeedreamIllust} alt="m2" label="Seedream 插画" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.modelSeedream4Style} alt="m3" label="风格还原" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.modelSeedream4Lineart} alt="m4" label="线稿还原" setLightboxUrl={setLightboxUrl} />
-              
-              <ImageSlot src={imageMap.modelTipFastGen} alt="t1" label="速涂转高精组合拳" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.modelTipFaceChange} alt="t2" label="表情与五官微调" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.modelTipSceneChange} alt="t3" label="环境光影适配" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.promptI2TInvert} alt="t4" label="图生文反推提示词" setLightboxUrl={setLightboxUrl} />
-              
-              <ImageSlot src={imageMap.promptI2TCompare} alt="t5" label="多模型测比提纯" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.promptStructure3D} alt="t6" label="3D结构化提示词" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.promptCrateFlow} alt="t7" label="Crate节点组装" setLightboxUrl={setLightboxUrl} />
-              <ImageSlot src={imageMap.promptCrateNodeFireplace} alt="t8" label="模块化风格调用" setLightboxUrl={setLightboxUrl} />
-              
-              <div className="col-span-2 md:col-span-4 max-w-sm mx-auto w-full">
-                <ImageSlot src={imageMap.promptCrateToucan} alt="t9" label="高完成度实操案例" setLightboxUrl={setLightboxUrl} />
-              </div>
-            </div>
+          <div>
+            <p className="tt-work-stat-label">发布渠道 · 账号累计</p>
+            <h5>ShortDramaDrop</h5>
+            <p className="tt-work-stat"><strong>约 37 万</strong><span>粉丝</span><strong>640 万</strong><span>获赞</span></p>
+            <StillGallery stills={[look('shortdramadrop', 'TikTok 公开主页 · 2026 年 12 月 10 日截取')]} setLightboxUrl={setLightboxUrl} />
           </div>
         </div>
-      )}
+      </Block>
+    </>
+  );
+}
 
-      {/* Tab Content: 社区与资产沉淀 */}
-      {activeTab === 'community' && (
-        <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
-          <div className="flex flex-col gap-4">
-            <h3 className="text-xl font-bold text-white flex items-center gap-2">
-              <Users className="w-5 h-5 text-emerald-400" /> 将能力赋能团队：Crate 社区运营
-            </h3>
-            <p className="text-sm text-zinc-300">
-              再好的工作流，若只停在个人文档里也没有价值。我参与了 TikTok Crate 内部社区的日常与活动运营，确保大家都能“一键套用”优质资产，实现能力在团队里的规模化扩散。
-            </p>
-          </div>
+function Crate({ language, setLightboxUrl }: MediaProps) {
+  return (
+    <>
+      <Intro title="视频创作 · 从参考图到成片">
+        我用参考图定首帧，用视频试动作和运镜，也在成片里单独调整道具和造型。点选案例，可以对照 Crate 画布里的参考素材、操作和结果。
+      </Intro>
+      <CrateVideoCases language={language} onImage={setLightboxUrl} />
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <ImageSlot src={imageMap.communityPlacement1} alt="com1" label="主页与入口推送" setLightboxUrl={setLightboxUrl} />
-            <ImageSlot src={imageMap.communityPlacement2} alt="com2" label="创作板块指南" setLightboxUrl={setLightboxUrl} />
-            <ImageSlot src={imageMap.communityPlacement3} alt="com3" label="专题与案例库" setLightboxUrl={setLightboxUrl} />
-          </div>
+      <Block title="图像 · 从主视觉到一套能继续制作的素材"
+        description="做活动主视觉时，我先定主角、色调、标题区和视觉层级，再把角色姿态、道具和背景拆成不同节点，在同一画布中试图、精修、抠图和做不同尺寸。下面三个 Crate 平台样例展示了同一活动主题如何做成不同色调和动作组合。">
+        <StillGallery columns={3} stills={[
+          look('crate-kv-a', 'Crate 平台样例 · 圣诞红'),
+          look('crate-kv-b', 'Crate 平台样例 · 电光蓝'),
+          look('crate-kv-c', 'Crate 平台样例 · 翡翠绿'),
+        ]} setLightboxUrl={setLightboxUrl} />
+        <StillGallery stills={[
+          [image + '20260823004740729.webp', '我的项目记录 · 万圣节画布推演'],
+          [image + '20260823005038132.webp', '我的项目记录 · 从提示词到壁炉成图'],
+        ]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+
+      <Block title="Skill · 把创作方法写进可重复使用的流程"
+        description="我把短剧和视觉制作里的共用做法整理成固定输入、画布操作和交付要求。例如短剧镜头先读剧本和人物卡，再生成一组分镜与镜头提示词。创作者在画布里用 @ 引用素材，用 / 选择 Skill，生成结果仍能回到画布继续剪、换图或改写。">
+        <StillGallery format="native" stills={[
+          look('crate-skills', 'Skill 广场 · 手绘实拍、微表情与创意短片等入口'),
+        ]} setLightboxUrl={setLightboxUrl} />
+        <div className="tt-work-method-row">
+          <div><h5>模板</h5><p>保留节点连接和版式。换参考图、主题词或角色，就能沿原路径继续出图。</p></div>
+          <div><h5>Skill</h5><p>把制作顺序与输出要求写给 Agent，适合剧本拆解、电影感分镜和海报动效等任务。</p></div>
+          <div><h5>案例</h5><p>先看实际效果，再拆构图、素材和控制节点，把同样的做法移到新的创作里。</p></div>
         </div>
+      </Block>
+      <Block title="创意与社区 · 把成品和做法一起展示"
+        description="我参与把做出来的主视觉、短剧和创意素材沉淀为案例与教程。按使用场景展示输入、关键节点和成品，方便创作者从图像、动态或创意专题找到能用的方向。">
+        <StillGallery columns={3} stills={[
+          [image + '20260823005642828.webp', '创作主页与案例入口'],
+          [image + '20260823005650942.webp', '专题与创作指引'],
+          [image + '20260823005700451.webp', '社区案例展示'],
+        ]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+    </>
+  );
+}
+
+function Visual({ setLightboxUrl }: MediaProps) {
+  return (
+    <>
+      <Intro title="让同一个创意适配不同的市场与物料">
+        我做过活动 KV、角色 IP 延展和运营标题物料。先根据场景确定用户第一眼应该看到什么，再把角色、道具、颜色和字形放进一套能适配不同运营页面的视觉体系。
+      </Intro>
+      <Block title="活动视觉作品"
+        description="美区冬日与万圣节用主题场景和道具建立氛围，巴西活动用明快色块突出任务，日本邀请活动以角色动作和奖励做阅读重心。">
+        <StillGallery columns={3} stills={marketVisuals} setLightboxUrl={setLightboxUrl} />
+      </Block>
+      <Block title="三类视觉生产流程">
+        <div className="tt-work-method-row">
+          <div><h5>活动主视觉</h5><p>先找视觉钩子和排版留白，再生成角色与主道具，精修后延展不同版位和短动效。</p></div>
+          <div><h5>IP 角色延展</h5><p>用三视图定角色，保持轮廓和辨识特征，按活动需要改变动作、服饰或背景。</p></div>
+          <div><h5>标题物料</h5><p>先用文本探索字形和材质，生成后进行抠图和拆件，方便进入 Figma 组合排版。</p></div>
+        </div>
+        <StillGallery columns={3} stills={[
+          [image + '20260823004722116.webp', '活动视觉 · 从构思到物料拆分'],
+          [image + '20260823004803580.webp', 'IP 延展 · 角色与动作候选'],
+          [image + '20260823004814650.webp', '标题设计 · 字形生成与延展'],
+        ]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+      <Block title="把风格描述变成可控的设计变量"
+        description="在做吉祥物、3D 物件或插画时，我把参考拆成结构、材质、光线和构图，分别对比模型的结果。比如固定角色轮廓后，只换表情或光线，就能评估这次变化是否符合视觉方向。">
+        <StillGallery columns={3} stills={[
+          [image + '20260823005015538.webp', '3D 资产 · 结构化提示词'],
+          [image + '20260823004932069.webp', '吉祥物 · 表情变化'],
+          [image + '20260823004941682.webp', '吉祥物 · 光影变化'],
+        ]} setLightboxUrl={setLightboxUrl} />
+      </Block>
+    </>
+  );
+}
+
+const detailViews: Record<string, { tab: Tab; target?: string }> = {
+  film: { tab: 'drama', target: 'tiktok-film-gallery' },
+  expansion: { tab: 'drama', target: 'tiktok-film-gallery' },
+  cast: { tab: 'assets', target: 'tiktok-cast-gallery' },
+  crate: { tab: 'crate' },
+  'drama-impact': { tab: 'drama', target: 'tiktok-drama-impact' },
+  'asset-impact': { tab: 'assets', target: 'tiktok-assets-impact' },
+};
+
+export function TikTokDetail(props: MediaProps) {
+  const [initialView] = useState(() => {
+    const search = new URLSearchParams(window.location.search);
+    const view = search.get('view');
+    return search.get('experience') === 'tiktok' && view && Object.hasOwn(detailViews, view) ? detailViews[view] : undefined;
+  });
+  const [active, setActive] = useExperienceTabHistory(1, tabIds, initialView?.tab ?? 'overview');
+  const wrapper = useRef<HTMLElement>(null);
+  const tabButtons = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    const target = initialView?.target;
+    if (!target) return;
+    const frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start' }));
+    return () => cancelAnimationFrame(frame);
+  }, [initialView]);
+
+  const open = (tab: Tab, focusTab = false) => {
+    setActive(tab);
+    wrapper.current?.closest('[role="dialog"]')?.scrollTo({ top: 0, behavior: 'instant' });
+    if (focusTab) {
+      requestAnimationFrame(() => tabButtons.current[tabs.findIndex(({ id }) => id === tab)]?.focus());
+    }
+  };
+  const handleTabsKey = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1 };
+    let next = index;
+    if (event.key in offsets) next = (index + offsets[event.key as keyof typeof offsets] + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    open(tabs[next].id);
+    tabButtons.current[next]?.focus();
+  };
+
+  return (
+    <article className="tt-work" ref={wrapper}>
+      {active === 'overview' ? (
+        <header className="tt-work-hero">
+          <div className="tt-work-wrap tt-work-hero-grid">
+            <div className="tt-work-hero-copy">
+              <p className="tt-work-team">字节跳动 · TikTok Design</p>
+              <h2 id="tiktok-work-title">AIGC 影像创作<br />与美术设计</h2>
+              <p>我做 AI 短剧、角色资产和活动视觉。<br className="tt-work-hero-break" />从剧本、形象和镜头出发，把创意做到能看的成片。</p>
+              <span>AI产品经理·AIGC设计师</span>
+            </div>
+            <div className="tt-work-hero-visual" aria-hidden="true">
+              <img className="tt-work-hero-scene" src={image + '20260823001856907.webp'} alt="" />
+              <img className="tt-work-hero-poster" src={image + '20260823002523720.webp'} alt="" />
+            </div>
+          </div>
+        </header>
+      ) : (
+        <header className="tt-work-titlebar">
+          <div className="tt-work-wrap"><h2 id="tiktok-work-title">AIGC 影像创作与美术设计</h2><span>字节跳动 · TikTok Design</span></div>
+        </header>
       )}
 
-    </div>
+      <div className="tt-work-nav-wrap">
+        <div className="tt-work-wrap tt-work-nav" role="tablist" aria-label="字节跳动经历板块">
+          {tabs.map(({ id, label, icon: Icon }, index) => (
+            <button key={id} id={`tt-tab-${id}`} type="button" role="tab" tabIndex={id === active ? 0 : -1} aria-selected={id === active}
+              aria-controls={`tt-panel-${id}`} ref={(el) => { tabButtons.current[index] = el; }}
+              onClick={() => open(id)} onKeyDown={(event) => handleTabsKey(event, index)}>
+              <Icon size={16} aria-hidden="true" />{label}
+            </button>
+          ))}
+        </div>
+      </div>
+      {tabs.map(({ id }) => (
+        <div className="tt-work-wrap tt-work-panel" id={`tt-panel-${id}`} role="tabpanel" aria-labelledby={`tt-tab-${id}`}
+          tabIndex={0} hidden={id !== active} key={id}>
+          {id === active && <>
+            {active === 'overview' && <Overview open={(tab) => open(tab, true)} />}
+            {active === 'assets' && <Assets {...props} />}
+            {active === 'drama' && <Drama {...props} />}
+            {active === 'crate' && <Crate {...props} />}
+            {active === 'visual' && <Visual {...props} />}
+            {active === 'video-cases' && (
+              <Suspense fallback={<p className="py-8 text-zinc-400">正在加载案例…</p>}>
+                <AiVideoWorkflowShowcase setLightboxUrl={props.setLightboxUrl} />
+              </Suspense>
+            )}
+            {active !== 'overview' && <div className="tt-work-footer">
+              <button type="button" onClick={() => open('overview', true)}>返回经历概览 <ArrowRight size={16} aria-hidden="true" /></button>
+            </div>}
+          </>}
+        </div>
+      ))}
+    </article>
   );
 }

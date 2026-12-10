@@ -5,12 +5,14 @@ interface CustomVideoPlayerProps {
   src: string;
   language?: 'zh' | 'en';
   aspectRatio?: string;
+  showWatermark?: boolean;
 }
 
 export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({ 
   src, 
   language = 'zh',
-  aspectRatio = 'aspect-video'
+  aspectRatio = 'aspect-video',
+  showWatermark = true,
 }) => {
   const videoRef = useRef<HTMLVideoElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -319,7 +321,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
       </div>
 
       {/* BarryAI Repeated Faint Watermark Overlay */}
-      <div className="absolute inset-0 pointer-events-none select-none z-[8] flex flex-col justify-between py-6 md:py-10 overflow-hidden">
+      {showWatermark && <div className="absolute inset-0 pointer-events-none select-none z-[8] flex flex-col justify-between py-6 md:py-10 overflow-hidden">
         {Array.from({ length: 3 }).map((_, rowIdx) => (
           <div 
             key={rowIdx} 
@@ -341,7 +343,7 @@ export const CustomVideoPlayer: React.FC<CustomVideoPlayerProps> = ({
             })}
           </div>
         ))}
-      </div>
+      </div>}
 
       {/* Gentle Bottom Vignette & Glowing borders */}
       <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 pointer-events-none transition-opacity duration-300 ${
